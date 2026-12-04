@@ -27,7 +27,7 @@ extension IETF.RFC.`4226` {
             self.hmac = IETF.RFC.`2104`.HMAC(hash)
         }
 
-        @available(*, deprecated, message: "rewrite: HOTP(secret: $0, digits: Cardinal(UInt(clamping: $1)), hash: $2)")
+        @available(*, deprecated, message: "rewrite: .init(secret: $0, digits: Cardinal(UInt(clamping: $1)), hash: $2)")
         public init(
             secret: [UInt8],
             digits: Int,
@@ -37,7 +37,7 @@ extension IETF.RFC.`4226` {
             try self.init(secret: secret, digits: Cardinal(UInt(digits)), hash: hash)
         }
 
-        @available(*, deprecated, message: "rewrite: HOTP(secret: $0, digits: Cardinal(UInt(clamping: $1)))")
+        @available(*, deprecated, message: "rewrite: .init(secret: $0, digits: Cardinal(UInt(clamping: $1)))")
         public init(
             secret: [UInt8],
             digits: Int
