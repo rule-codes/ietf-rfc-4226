@@ -38,7 +38,7 @@ extension IETF.RFC.`4226`.HOTP {
         precondition(hmac.count >= 20, "dynamic truncation reads from a value of at least 20 bytes")
         let offset = Int(hmac[hmac.count - 1] & 0x0f)
         var value: UInt32 = 0
-        for index in offset..<(offset + 4) {
+        (offset..<(offset + 4)).forEach { index in
             value = value << 8 | UInt32(hmac[index])
         }
         return value & 0x7fff_ffff
@@ -47,7 +47,7 @@ extension IETF.RFC.`4226`.HOTP {
     /// `HOTP(K, C)` as a number: the truncated HMAC of the counter, modulo 10 to the power of `digits`.
     public func value(counter: UInt64) -> UInt32 {
         var message = [UInt8](repeating: 0, count: 8)
-        for index in 0..<8 {
+        (0..<8).forEach { index in
             message[index] = UInt8(truncatingIfNeeded: counter >> (56 - 8 * UInt64(index)))
         }
         var modulus: UInt32 = 1
@@ -75,7 +75,7 @@ extension IETF.RFC.`4226`.HOTP {
         while true {
             let expected = Array(self.code(counter: current).utf8)
             var difference: UInt8 = candidate.count == expected.count ? 0 : 1
-            for index in 0..<min(candidate.count, expected.count) {
+            (0..<min(candidate.count, expected.count)).forEach { index in
                 difference |= candidate[index] ^ expected[index]
             }
             if difference == 0, matched == nil { matched = current }
