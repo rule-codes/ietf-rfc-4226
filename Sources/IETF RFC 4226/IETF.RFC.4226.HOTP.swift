@@ -9,22 +9,40 @@ extension IETF.RFC.`4226` {
         public let secret: [UInt8]
 
         /// `Digit`: the number of decimal digits in a code.
-        public let digits: Int
+        public let digits: Cardinal
 
         /// The HMAC the codes are computed with.
         public let hmac: IETF.RFC.`2104`.HMAC
 
         public init(
             secret: [UInt8],
-            digits: Int = 6,
+            digits: Cardinal = Cardinal(6),
             hash: IETF.RFC.`2104`.Hash = .sha1
         ) throws(IETF.RFC.`4226`.Error) {
             guard !secret.isEmpty else { throw .emptySecret }
-            guard (6...9).contains(digits) else { throw .digits(digits) }
+            guard digits >= Cardinal(6), digits <= Cardinal(9) else { throw .digits(Int(clamping: digits)) }
             guard hash.outputLength >= 20 else { throw .hashOutputLength(hash.outputLength) }
             self.secret = secret
             self.digits = digits
             self.hmac = IETF.RFC.`2104`.HMAC(hash)
+        }
+
+        @available(*, deprecated, message: "rewrite: HOTP(secret: $0, digits: Cardinal(UInt(clamping: $1)), hash: $2)")
+        public init(
+            secret: [UInt8],
+            digits: Int,
+            hash: IETF.RFC.`2104`.Hash
+        ) throws(IETF.RFC.`4226`.Error) {
+            guard digits >= 0 else { throw .digits(digits) }
+            try self.init(secret: secret, digits: Cardinal(UInt(digits)), hash: hash)
+        }
+
+        @available(*, deprecated, message: "rewrite: HOTP(secret: $0, digits: Cardinal(UInt(clamping: $1)))")
+        public init(
+            secret: [UInt8],
+            digits: Int
+        ) throws(IETF.RFC.`4226`.Error) {
+            try self.init(secret: secret, digits: digits, hash: .sha1)
         }
     }
 }
@@ -36,7 +54,7 @@ extension IETF.RFC.`4226`.HOTP {
     /// `hmac` must be at least 20 bytes long.
     public static func truncate(_ hmac: [UInt8]) -> UInt32 {
         precondition(hmac.count >= 20, "dynamic truncation reads from a value of at least 20 bytes")
-        let offset = Int(hmac[hmac.count - 1] & 0x0f)
+        let offset = Int(hmac[hmac.endIndex - 1] & 0x0f)
         var value: UInt32 = 0
         (offset..<(offset + 4)).forEach { index in
             value = value << 8 | UInt32(hmac[index])
@@ -50,15 +68,15 @@ extension IETF.RFC.`4226`.HOTP {
         (0..<8).forEach { index in
             message[index] = UInt8(truncatingIfNeeded: counter >> (56 - 8 * UInt64(index)))
         }
-        var modulus: UInt32 = 1
-        for _ in 0..<digits { modulus *= 10 }
+        let modulus = repeatElement(UInt32(10), count: Int(bitPattern: digits)).reduce(1, *)
         return Self.truncate(hmac.code(for: message, key: secret)) % modulus
     }
 
     /// `HOTP(K, C)` as the code a person types: `digits` decimal digits, leading zeros kept.
     public func code(counter: UInt64) -> String {
         let decimal = String(value(counter: counter))
-        return String(repeating: "0", count: digits - decimal.count) + decimal
+        let width = Int(bitPattern: digits)
+        return String(repeating: "0", count: width - decimal.count) + decimal
     }
 
     /// The counter in `counter...counter + lookAhead` whose code is `code`, or `nil` when none is (section 7.2 and

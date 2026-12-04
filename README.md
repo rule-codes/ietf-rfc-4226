@@ -1,6 +1,6 @@
 # ietf-rfc-4226
 
-Use this package for counter-based one-time passwords (HOTP), the six-to-nine digit codes of hardware tokens, either to generate them or to check one a person typed. Start from `IETF.RFC.`4226`.HOTP`. For time-based codes, use swift-rfc-6238, which is built on this.
+Use this package for counter-based one-time passwords (HOTP), the six-to-nine digit codes of hardware tokens, either to generate them or to check one a person typed. Start from `IETF.RFC.`4226`.HOTP`. For time-based codes, use ietf-rfc-6238, which is built on this.
 
 ## Laws
 

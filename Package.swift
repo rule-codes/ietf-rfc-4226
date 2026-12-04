@@ -12,9 +12,10 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "RFC 4226", targets: ["RFC 4226"])
+        .library(name: "IETF RFC 4226", targets: ["IETF RFC 4226"])
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/ietf-rfc-2104",
@@ -23,16 +24,17 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "RFC 4226",
+            name: "IETF RFC 4226",
             dependencies: [
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "RFC 2104", package: "ietf-rfc-2104"),
             ]
         ),
         .testTarget(
-            name: "RFC 4226 Tests",
+            name: "IETF RFC 4226 Tests",
             dependencies: [
-                .target(name: "RFC 4226")
+                .target(name: "IETF RFC 4226")
             ]
         ),
     ],
