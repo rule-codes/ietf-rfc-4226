@@ -87,7 +87,6 @@ extension IETF.RFC.`4226`.HOTP {
         @Test
         func `leading zeros are kept`() throws {
             let hotp = try IETF.RFC.`4226`.HOTP(secret: Self.secret, digits: Cardinal(9))
-            // Count 7 truncates to 82162583, eight digits.
             #expect(hotp.code(counter: 7) == "082162583")
         }
 
