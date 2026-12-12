@@ -1,0 +1,39 @@
+#if (os(macOS) || os(Linux)) && !DEBUG
+    import Benchmark
+    import Cardinal
+    import IETF_RFC_4226
+    import Testing
+
+    extension Allocations {
+        static let hmac: [UInt8] = Array(0..<20)
+        static let hotp = try! IETF.RFC.`4226`.HOTP(secret: Array("12345678901234567890".utf8))
+
+        @Test
+        func `HOTP.truncate(_:) reads four bytes of the code`() {
+            Self.record("IETF.RFC.`4226`.HOTP.truncate(_:)", expected: 0) {
+                Benchmark.consume(IETF.RFC.`4226`.HOTP.truncate(Self.hmac))
+            }
+        }
+
+        @Test
+        func `HOTP.value(counter:) computes one HMAC of twelve allocations`() {
+            Self.record("IETF.RFC.`4226`.HOTP.value(counter:)", expected: 12) {
+                Benchmark.consume(Self.hotp.value(counter: 1))
+            }
+        }
+
+        @Test
+        func `HOTP.code(counter:) formats one code of one HMAC`() {
+            Self.record("IETF.RFC.`4226`.HOTP.code(counter:)", expected: 12) {
+                Benchmark.consume(Self.hotp.code(counter: 1))
+            }
+        }
+
+        @Test
+        func `HOTP.validate(_:counter:lookAhead:) compares the code of one counter`() {
+            Self.record("IETF.RFC.`4226`.HOTP.validate(_:counter:lookAhead:)", expected: 12) {
+                Benchmark.consume(Self.hotp.validate("287082", counter: 1))
+            }
+        }
+    }
+#endif
