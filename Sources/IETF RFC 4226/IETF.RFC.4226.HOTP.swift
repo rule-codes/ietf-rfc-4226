@@ -69,15 +69,15 @@ extension IETF.RFC.`4226`.HOTP {
     }
 
     public func validate(_ code: String, counter: UInt64, lookAhead: UInt64 = 0) -> UInt64? {
-        let candidate = Array(code.utf8)
+        let candidate = code.utf8
         let last = counter.addingReportingOverflow(lookAhead).overflow ? UInt64.max : counter + lookAhead
         var matched: UInt64? = nil
         var current = counter
         while true {
-            let expected = Array(self.code(counter: current).utf8)
+            let expected = self.code(counter: current).utf8
             var difference: UInt8 = candidate.count == expected.count ? 0 : 1
-            for index in (0..<min(candidate.count, expected.count)) {
-                difference |= candidate[index] ^ expected[index]
+            for (given, wanted) in zip(candidate, expected) {
+                difference |= given ^ wanted
             }
             if difference == 0, matched == nil { matched = current }
             if current == last { break }
