@@ -6,7 +6,13 @@
 
     extension Allocations {
         static let hmac: [UInt8] = Array(0..<20)
-        static let hotp = try! IETF.RFC.`4226`.HOTP(secret: Array("12345678901234567890".utf8))
+        static let hotp: IETF.RFC.`4226`.HOTP = {
+            do throws(IETF.RFC.`4226`.Error) {
+                return try IETF.RFC.`4226`.HOTP(secret: Array("12345678901234567890".utf8))
+            } catch {
+                preconditionFailure("the RFC 4226 test secret is valid")
+            }
+        }()
 
         @Test
         func `HOTP.truncate(_:) reads four bytes of the code`() {

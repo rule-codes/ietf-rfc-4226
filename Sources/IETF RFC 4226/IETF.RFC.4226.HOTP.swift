@@ -20,24 +20,6 @@ extension IETF.RFC.`4226` {
             self.digits = digits
             self.hmac = IETF.RFC.`2104`.HMAC(hash)
         }
-
-        @available(*, deprecated, message: "rewrite: .init(secret: $0, digits: Cardinal(UInt(clamping: $1)), hash: $2)")
-        public init(
-            secret: [UInt8],
-            digits: Int,
-            hash: IETF.RFC.`2104`.Hash
-        ) throws(IETF.RFC.`4226`.Error) {
-            guard digits >= 0 else { throw .digits(digits) }
-            try self.init(secret: secret, digits: Cardinal(UInt(digits)), hash: hash)
-        }
-
-        @available(*, deprecated, message: "rewrite: .init(secret: $0, digits: Cardinal(UInt(clamping: $1)))")
-        public init(
-            secret: [UInt8],
-            digits: Int
-        ) throws(IETF.RFC.`4226`.Error) {
-            try self.init(secret: secret, digits: digits, hash: .sha1)
-        }
     }
 }
 
