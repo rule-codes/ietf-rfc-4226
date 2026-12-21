@@ -1,10 +1,32 @@
 # ietf-rfc-4226
 
-Use this package for counter-based one-time passwords (HOTP), the six-to-nine digit codes of hardware tokens, either to generate them or to check one a person typed. Start from `IETF.RFC.`4226`.HOTP`. For time-based codes, use ietf-rfc-6238, which is built on this.
+Use this package for counter-based one-time passwords (HOTP), the six-to-nine digit codes of hardware tokens, either to generate them or to check one a person typed.
 
-## Laws
+Class: standard.
 
-- Codes and the intermediate values match RFC 4226 Appendix D, and dynamic truncation matches the example of section 5.4.
-- HMAC is RFC 2104 over SHA-1 by default. Any `IETF.RFC.`2104`.Hash` with an output of at least 20 bytes may be used instead.
-- A code is always exactly `digits` characters long, with leading zeros kept. `digits` is 6 through 9, and the secret is never empty.
-- `validate(_:counter:lookAhead:)` returns the counter whose code matched, so the caller can store the next counter and refuse a code used before. It computes and compares every counter in the window, whether or not one matched, and never wraps past the largest counter.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/ietf-rfc-4226", branch: "main")`
+- `.product(name: "IETF RFC 4226", package: "ietf-rfc-4226")`
+
+## Products
+
+- `IETF RFC 4226` (library)
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### IETF_RFC_4226
+
+- `IETF.RFC.4226` (enum)
+- `IETF.RFC.4226.Error` (enum)
+- `IETF.RFC.4226.HOTP` (struct)
