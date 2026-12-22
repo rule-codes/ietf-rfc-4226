@@ -26,7 +26,7 @@ extension IETF.RFC.`4226` {
 extension IETF.RFC.`4226`.HOTP {
 
     public static func truncate(_ hmac: [UInt8]) -> UInt32 {
-        precondition(hmac.count >= 20, "dynamic truncation reads from a value of at least 20 bytes")
+        precondition(hmac.count >= 20)
         let offset = Int(hmac[hmac.endIndex - 1] & 0x0f)
         var value: UInt32 = 0
         for index in (offset..<(offset + 4)) {
