@@ -1,6 +1,6 @@
 extension IETF.RFC.`4226` {
 
-    public enum Error: Swift.Error, Sendable, Equatable {
+    public enum Error: Swift.Error, Equatable {
 
         case emptySecret
 
@@ -9,3 +9,5 @@ extension IETF.RFC.`4226` {
         case hashOutputLength(Int)
     }
 }
+
+extension IETF.RFC.`4226`.Error: Swift.Hashable {}
