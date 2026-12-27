@@ -91,11 +91,11 @@ extension IETF.RFC.`4226`.HOTP {
         }
 
         @Test
-        func `a generator refuses an empty secret, a code length outside 6 through 9, and a short hash`() {
+        func `a generator refuses an empty secret, a code length outside 6 through 9, and a short hash`() throws {
             #expect(throws: IETF.RFC.`4226`.Error.emptySecret) { try IETF.RFC.`4226`.HOTP(secret: []) }
             #expect(throws: IETF.RFC.`4226`.Error.digits(5)) { try IETF.RFC.`4226`.HOTP(secret: Self.secret, digits: Cardinal(5)) }
             #expect(throws: IETF.RFC.`4226`.Error.digits(10)) { try IETF.RFC.`4226`.HOTP(secret: Self.secret, digits: Cardinal(10)) }
-            let short = IETF.RFC.`2104`.Hash(blockLength: 64, outputLength: 16) { _ in [UInt8](repeating: 0, count: 16) }
+            let short = try IETF.RFC.`2104`.Hash(blockLength: 64, outputLength: 16) { _ in [UInt8](repeating: 0, count: 16) }
             #expect(throws: IETF.RFC.`4226`.Error.hashOutputLength(16)) { try IETF.RFC.`4226`.HOTP(secret: Self.secret, hash: short) }
         }
     }
