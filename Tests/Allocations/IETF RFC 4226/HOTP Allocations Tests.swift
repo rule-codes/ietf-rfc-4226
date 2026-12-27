@@ -17,28 +17,28 @@
         @Test
         func `HOTP.truncate(_:) reads four bytes of the code`() {
             Self.record("IETF.RFC.`4226`.HOTP.truncate(_:)", expected: 0) {
-                Benchmark.consume(IETF.RFC.`4226`.HOTP.truncate(Self.hmac))
+                do throws(IETF.RFC.`4226`.Error) { Benchmark.consume(try IETF.RFC.`4226`.HOTP.truncate(Self.hmac)) } catch {}
             }
         }
 
         @Test
         func `HOTP.value(counter:) computes one HMAC of twelve allocations`() {
             Self.record("IETF.RFC.`4226`.HOTP.value(counter:)", expected: 12) {
-                Benchmark.consume(Self.hotp.value(counter: 1))
+                do throws(IETF.RFC.`4226`.Error) { Benchmark.consume(try Self.hotp.value(counter: 1)) } catch {}
             }
         }
 
         @Test
         func `HOTP.code(counter:) formats one code of one HMAC`() {
             Self.record("IETF.RFC.`4226`.HOTP.code(counter:)", expected: 12) {
-                Benchmark.consume(Self.hotp.code(counter: 1))
+                do throws(IETF.RFC.`4226`.Error) { Benchmark.consume(try Self.hotp.code(counter: 1)) } catch {}
             }
         }
 
         @Test
         func `HOTP.validate(_:counter:lookAhead:) compares the code of one counter`() {
             Self.record("IETF.RFC.`4226`.HOTP.validate(_:counter:lookAhead:)", expected: 12) {
-                Benchmark.consume(Self.hotp.validate("287082", counter: 1))
+                do throws(IETF.RFC.`4226`.Error) { Benchmark.consume(try Self.hotp.validate("287082", counter: 1)) } catch {}
             }
         }
     }

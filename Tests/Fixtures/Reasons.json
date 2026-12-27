@@ -1,0 +1,9 @@
+[
+  {
+    "place": "Sources/IETF RFC 4226/IETF.RFC.4226.HOTP.swift value arithmetic",
+    "digest": "819693ff8f336fc4-d01a31bfcc69f776",
+    "claim": "safe",
+    "reason": "The divisor is the stored constant modulus. Only HOTP.init(secret:digits:hash:) writes it, and its switch over digits gives it 1_000_000, 10_000_000, 100_000_000 or 1_000_000_000, or throws; it is never zero.",
+    "writer": 9850
+  }
+]

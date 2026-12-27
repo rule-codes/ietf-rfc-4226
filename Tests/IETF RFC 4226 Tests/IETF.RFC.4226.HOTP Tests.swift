@@ -29,7 +29,7 @@ extension IETF.RFC.`4226`.HOTP {
         }
 
         @Test
-        func `Appendix D truncated values`() {
+        func `Appendix D truncated values`() throws {
             let hmacs = [
                 ("cc93cf18508d94934c64b65d8ba7667fb7cde4b0", 1_284_755_224),
                 ("75a48a19d4cbe100644e8ac1397eea747a2d33ab", 1_094_287_082),
@@ -43,7 +43,7 @@ extension IETF.RFC.`4226`.HOTP {
                 ("1637409809a679dc698207310c8c7fc07290d9e5", 645_520_489),
             ]
             for (value, truncated) in hmacs {
-                #expect(IETF.RFC.`4226`.HOTP.truncate(hex(value)) == UInt32(truncated))
+                #expect(try IETF.RFC.`4226`.HOTP.truncate(hex(value)) == UInt32(truncated))
             }
         }
 
@@ -55,39 +55,39 @@ extension IETF.RFC.`4226`.HOTP {
                 "254676", "287922", "162583", "399871", "520489",
             ]
             for (count, code) in expected.enumerated() {
-                #expect(hotp.code(counter: UInt64(count)) == code)
+                #expect(try hotp.code(counter: UInt64(count)) == code)
             }
         }
 
         @Test
-        func `section 5.4 example truncates at offset 10`() {
+        func `section 5.4 example truncates at offset 10`() throws {
             let hmac = hex("1f8698690e02ca16618550ef7f19da8e945b555a")
-            #expect(IETF.RFC.`4226`.HOTP.truncate(hmac) == 0x50ef_7f19)
-            #expect(IETF.RFC.`4226`.HOTP.truncate(hmac) % 1_000_000 == 872_921)
+            #expect(try IETF.RFC.`4226`.HOTP.truncate(hmac) == 0x50ef_7f19)
+            #expect(try IETF.RFC.`4226`.HOTP.truncate(hmac) % 1_000_000 == 872_921)
         }
 
         @Test
         func `validate finds the counter inside the look-ahead window`() throws {
             let hotp = try IETF.RFC.`4226`.HOTP(secret: Self.secret)
-            #expect(hotp.validate("755224", counter: 0) == 0)
-            #expect(hotp.validate("969429", counter: 0, lookAhead: 5) == 3)
-            #expect(hotp.validate("969429", counter: 0, lookAhead: 2) == nil)
-            #expect(hotp.validate("755224", counter: 1, lookAhead: 5) == nil)
-            #expect(hotp.validate("75522", counter: 0) == nil)
-            #expect(hotp.validate("7552240", counter: 0) == nil)
+            #expect(try hotp.validate("755224", counter: 0) == 0)
+            #expect(try hotp.validate("969429", counter: 0, lookAhead: 5) == 3)
+            #expect(try hotp.validate("969429", counter: 0, lookAhead: 2) == nil)
+            #expect(try hotp.validate("755224", counter: 1, lookAhead: 5) == nil)
+            #expect(try hotp.validate("75522", counter: 0) == nil)
+            #expect(try hotp.validate("7552240", counter: 0) == nil)
         }
 
         @Test
         func `validate does not trap at the end of the counter range`() throws {
             let hotp = try IETF.RFC.`4226`.HOTP(secret: Self.secret)
-            let code = hotp.code(counter: .max)
-            #expect(hotp.validate(code, counter: .max - 1, lookAhead: 10) == .max)
+            let code = try hotp.code(counter: .max)
+            #expect(try hotp.validate(code, counter: .max - 1, lookAhead: 10) == .max)
         }
 
         @Test
         func `leading zeros are kept`() throws {
             let hotp = try IETF.RFC.`4226`.HOTP(secret: Self.secret, digits: Cardinal(9))
-            #expect(hotp.code(counter: 7) == "082162583")
+            #expect(try hotp.code(counter: 7) == "082162583")
         }
 
         @Test
@@ -97,6 +97,34 @@ extension IETF.RFC.`4226`.HOTP {
             #expect(throws: IETF.RFC.`4226`.Error.digits(10)) { try IETF.RFC.`4226`.HOTP(secret: Self.secret, digits: Cardinal(10)) }
             let short = try IETF.RFC.`2104`.Hash(blockLength: 64, outputLength: 16) { _ in [UInt8](repeating: 0, count: 16) }
             #expect(throws: IETF.RFC.`4226`.Error.hashOutputLength(16)) { try IETF.RFC.`4226`.HOTP(secret: Self.secret, hash: short) }
+        }
+
+        @Test
+        func `a longer code holds more digits of the same value`() throws {
+            let codes = [(7, "4755224"), (8, "84755224"), (9, "284755224")]
+            for (digits, code) in codes {
+                let hotp = try IETF.RFC.`4226`.HOTP(secret: Self.secret, digits: Cardinal(UInt(digits)))
+                #expect(try hotp.code(counter: 0) == code)
+                #expect(try hotp.value(counter: 0) == UInt32(code))
+            }
+        }
+
+        @Test
+        func `a code of fewer than 20 bytes is not truncated`() {
+            for count in [0, 19] {
+                #expect(throws: IETF.RFC.`4226`.Error.hashOutputLength(count)) {
+                    try IETF.RFC.`4226`.HOTP.truncate([UInt8](repeating: 0xff, count: count))
+                }
+            }
+        }
+
+        @Test
+        func `a hash that gives fewer bytes than it states makes no code`() throws {
+            let hash = try IETF.RFC.`2104`.Hash(blockLength: 64, outputLength: 20) { _ in [UInt8](repeating: 0, count: 16) }
+            let hotp = try IETF.RFC.`4226`.HOTP(secret: Self.secret, hash: hash)
+            #expect(throws: IETF.RFC.`4226`.Error.hashOutputLength(16)) { try hotp.value(counter: 0) }
+            #expect(throws: IETF.RFC.`4226`.Error.hashOutputLength(16)) { try hotp.code(counter: 0) }
+            #expect(throws: IETF.RFC.`4226`.Error.hashOutputLength(16)) { try hotp.validate("000000", counter: 0) }
         }
     }
 }
