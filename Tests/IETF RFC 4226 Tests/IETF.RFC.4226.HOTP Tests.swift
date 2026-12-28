@@ -48,6 +48,16 @@ extension IETF.RFC.`4226`.HOTP {
         }
 
         @Test
+        func `truncation reads four bytes at each of the sixteen offsets`() throws {
+            for offset in UInt32(0)..<16 {
+                var hmac = (0..<20).map { UInt8($0) }
+                hmac[19] = UInt8(offset)
+                let expected = offset << 24 | (offset + 1) << 16 | (offset + 2) << 8 | (offset + 3)
+                #expect(try IETF.RFC.`4226`.HOTP.truncate(hmac) == expected)
+            }
+        }
+
+        @Test
         func `Appendix D HOTP values`() throws {
             let hotp = try IETF.RFC.`4226`.HOTP(secret: Self.secret)
             let expected = [

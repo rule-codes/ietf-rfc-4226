@@ -15,6 +15,7 @@ let package = Package(
         .library(name: "IETF RFC 4226", targets: ["IETF RFC 4226"])
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/cpu", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
         .package(
@@ -26,6 +27,7 @@ let package = Package(
         .target(
             name: "IETF RFC 4226",
             dependencies: [
+                .product(name: "CPU", package: "cpu"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "IETF RFC 2104", package: "ietf-rfc-2104"),
